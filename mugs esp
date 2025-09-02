@@ -1,0 +1,50 @@
+loadstring(game:HttpGet("-- LocalScript in StarterPlayerScripts  local Players = game:GetService("Players") local LocalPlayer = Players.LocalPlayer  -- Highlight appearance customization local HIGHLIGHT_SETTINGS = {     FillColor = Color3.fromRGB(0, 170, 255),        -- Light blue fill     FillTransparency = 0.4,                         -- Semi-transparent     OutlineColor = Color3.fromRGB(255, 255, 255),   -- White outline     OutlineTransparency = 0                         -- Fully visible outline }  -- Creates and applies a highlight to a character local function applyHighlight(character)     if not character or character:FindFirstChild("Highlight") then return end      local highlight = Instance.new("Highlight")     highlight.Name = "Highlight"     highlight.Adornee = character      -- Apply custom settings     highlight.FillColor = HIGHLIGHT_SETTINGS.FillColor     highlight.FillTransparency = HIGHLIGHT_SETTINGS.FillTransparency     highlight.OutlineColor = HIGHLIGHT_SETTINGS.OutlineColor     highlight.OutlineTransparency = HIGHLIGHT_SETTINGS.OutlineTransparency      -- Parent to character so it moves with them     highlight.Parent = character end  -- Setup a player (handle current or future character) local function setupPlayer(player)     -- Apply highlight when character is added     player.CharacterAdded:Connect(function(character)         -- Wait for character to fully load         character:WaitForChild("HumanoidRootPart", 5)         applyHighlight(character)   local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+
+-- Settings
+local highlightColor = Color3.fromRGB(0, 255, 0) -- Bright green
+local fillTransparency = 0 -- Solid fill
+local outlineTransparency = 0 -- Solid outline
+
+-- Function to create a Highlight on a character
+local function applyESPToCharacter(character)
+    if not character or character:FindFirstChild("ESP_Highlight") then
+        return
+    end
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "ESP_Highlight"
+    highlight.Adornee = character
+    highlight.FillColor = highlightColor
+    highlight.OutlineColor = Color3.new(1, 1, 1) -- White outline
+    highlight.FillTransparency = fillTransparency
+    highlight.OutlineTransparency = outlineTransparency
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop -- See through walls
+    highlight.Parent = character
+end
+
+-- Handle new players
+local function onPlayerAdded(player)
+    if player == localPlayer then return end
+
+    -- Handle current character
+    if player.Character then
+        applyESPToCharacter(player.Character)
+    end
+
+    -- Apply ESP on character spawn
+    player.CharacterAdded:Connect(function(char)
+        applyESPToCharacter(char)
+    end)
+end
+
+-- Apply to current players
+for _, player in ipairs(Players:GetPlayers()) do
+    onPlayerAdded(player)
+end
+
+-- Listen for new players
+Players.PlayerAdded:Connect(onPlayerAdded)
+)
